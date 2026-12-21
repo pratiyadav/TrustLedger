@@ -1,0 +1,196 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  font:
+    15px/1.5 "Segoe UI",
+    system-ui,
+    sans-serif;
+  color: #172f35;
+  background: #f4f6f3;
+}
+main,
+header > div {
+  width: min(1120px, 93%);
+  margin: auto;
+}
+header,
+.stats {
+  background: #102f35;
+  color: white;
+}
+header strong {
+  font-size: 23px;
+  letter-spacing: -1px;
+}
+header > div {
+  padding: 19px 0;
+}
+header small {
+  color: #bcf7cc;
+}
+main {
+  padding: 38px 0;
+}
+.row,
+.actions,
+nav,
+.stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.row,
+.stats {
+  justify-content: space-between;
+}
+small {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  color: #107461;
+}
+h1,
+h2 {
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  margin: 7px 0 15px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 43px);
+}
+p,
+.status,
+details {
+  color: #50636a;
+  font-size: 14px;
+}
+.address {
+  margin: 0 0 22px;
+  font-family: monospace;
+}
+.stats {
+  border-radius: 17px;
+  padding: 26px 30px;
+  color: #b1cec9;
+}
+b {
+  display: block;
+  font-size: 27px;
+  color: white;
+}
+button,
+select,
+input {
+  font: inherit;
+  font-size: 14px;
+  border-radius: 9px;
+  padding: 11px 15px;
+  border: 1px solid #d5dfdb;
+  background: white;
+  color: inherit;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button {
+  background: #0a705e;
+  color: white;
+  font-weight: 650;
+  border: 0;
+}
+button:hover {
+  filter: brightness(1.1);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.stats button {
+  background: #bcf7cc;
+  color: #102f35;
+}
+.warn {
+  background: #924127;
+}
+.status {
+  padding: 13px 0;
+}
+.status button,
+nav button {
+  background: transparent;
+  color: #146153;
+}
+nav {
+  margin: 0 0 14px;
+  gap: 3px;
+}
+nav .selected {
+  background: #d5eee5;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 24px;
+}
+article {
+  background: white;
+  padding: 24px;
+  border: 1px solid #dce4e0;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+main {
+  overflow-wrap: anywhere;
+}
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 15px 0;
+}
+input {
+  width: 100%;
+  display: block;
+  margin-top: 7px;
+  font-weight: 400;
+  background: #f9fbfa;
+}
+article > input {
+  margin-top: 17px;
+}
+form button {
+  width: 100%;
+}
+.actions:not(:empty) {
+  margin-top: 14px;
+}
+.event {
+  padding: 15px 0;
+  border-top: 1px solid #e3eae7;
+}
+.event p {
+  margin: 3px 0;
+}
+code {
+  color: #536970;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    gap: 18px;
+    padding: 20px;
+  }
+  article {
+    padding: 17px;
+  }
+  main {
+    padding-top: 22px;
+  }
+}

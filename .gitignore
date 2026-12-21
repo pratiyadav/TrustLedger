@@ -1,0 +1,11 @@
+node_modules/
+generated/
+artifacts/
+cache/
+dist/
+public/local.json
+.env*
+*.log
+*.pem
+*.key
+.vscode/

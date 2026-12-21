@@ -1,0 +1,23 @@
+{
+  "name": "trustledger-local",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "node scripts/compile.js",
+    "chain": "hardhat node --hostname 127.0.0.1",
+    "deploy": "npm run compile && node scripts/deploy.js",
+    "test": "npm run compile && node --test test/escrow.js",
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "npm run compile && vite build",
+    "faucet": "node scripts/faucet.js"
+  },
+  "dependencies": {
+    "ethers": "6.18.0",
+    "hardhat": "3.25.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "solc": "0.8.30",
+    "vite": "7.3.8"
+  }
+}
