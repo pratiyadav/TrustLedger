@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustLedger | Sepolia deployment</title>
+<style>
+body{max-width:680px;margin:8vh auto;padding:0 22px;color:#162b45;background:#f4f7fb;font:16px/1.55 system-ui}small{font-weight:700;letter-spacing:.12em;color:#006959}h1{letter-spacing:-.04em;margin:.25em 0}section{background:white;border:1px solid #dce4ed;padding:24px;border-radius:16px;margin:22px 0}button{background:#006959;color:white;padding:13px 17px;border:0;border-radius:8px;font:bold 15px system-ui;cursor:pointer;margin:5px 6px 5px 0}button:disabled{background:#647587;cursor:default}pre,a{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 monospace}a{display:block;color:#065eab;margin-top:12px}#status{font-weight:600}#links{overflow-wrap:anywhere}
+</style></head>
+<body><small>TRUSTLEDGER / ETHEREUM SEPOLIA</small>
+<h1>Deploy escrow contract</h1>
+<p>Chain 11155111 · Transfer amount 0 ETH · Gas paid in Sepolia test ETH</p>
+<section><button id="check">1. Connect &amp; check</button><button id="send" disabled>2. Deploy TrustLedger</button>
+<pre id="info"></pre><p id="status" role="status">Select your development account in MetaMask. No private key is required.</p>
+<div id="links"></div></section>
+<p>Uses the local build in <code>generated/contract.json</code>. After submission, save the transaction hash. Keep this tab open until confirmation.</p>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),check=el('check'),send=el('send'),info=el('info'),statusBox=el('status'),links=el('links');
+const chain='0xaa36a7', base='https://sepolia.etherscan.io/', key='trustledger-sepolia-submission';
+let wallet,account,code;
+function msg(t){statusBox.textContent=t}
+function link(path,label){const a=document.createElement('a');a.href=base+path;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;links.append(a)}
+const rpc=(method,params=[])=>wallet.request({method,params});
+const eth=n=>{const v=n.toString().padStart(19,'0');return v.slice(0,-18)+'.'+v.slice(-18).replace(/0+$/,'').padEnd(1,'0')};
+async function network(){if(BigInt(await rpc('eth_chainId'))!==11155111n)throw Error('Select Ethereum Sepolia in MetaMask and check again.')}
+async function prepare(){
+ await network();
+ if((await rpc('eth_accounts'))[0]?.toLowerCase()!==account.toLowerCase())throw Error('Account changed. Connect again.');
+ const tx={from:account,data:code,value:'0x0',chainId:chain};
+ const balance=BigInt(await rpc('eth_getBalance',[account,'latest']));
+ info.textContent='Ethereum Sepolia\n'+account+'\nBalance: '+eth(balance)+' Sepolia ETH';
+ if(!balance)throw Error('Zero Sepolia ETH. Fund this test account using a free faucet first.');
+ const gas=BigInt(await rpc('eth_estimateGas',[tx]));
+ const fee=gas*BigInt(await rpc('eth_gasPrice'));
+ info.textContent+='\nEstimated gas: '+gas+'\nApproximate fee: '+eth(fee)+' Sepolia ETH';
+ if(balance<fee)throw Error('Insufficient test ETH for the estimate.');
+ await network();return tx;
+}
+function fail(e){msg(e.shortMessage||e.message||String(e))}
+check.onclick=async()=>{
+ check.disabled=true;send.disabled=true;info.textContent='';
+ try{
+ if(!['127.0.0.1','localhost'].includes(location.hostname))throw Error('Open this page through the local Vite server.');
+ const response=await fetch('/generated/contract.json',{cache:'no-store'});
+ if(!response.ok)throw Error('Run npm run compile first.');
+ const artifact=await response.json();code=artifact.bytecode;
+ if(!/^0x([a-f0-9]{2})+$/i.test(code)||!['fund','count','get'].every(n=>artifact.abi.some(f=>f.name===n)))throw Error('Unexpected build. Recompile TrustLedger.');
+ wallet=window.ethereum?.providers?.find(p=>p.isMetaMask)||window.ethereum;
+ if(!wallet?.isMetaMask)throw Error('Open this page in Chrome with MetaMask enabled.');
+ msg('Approve the connection in MetaMask.');
+ [account]=await rpc('eth_requestAccounts');
+ if(BigInt(await rpc('eth_chainId'))!==11155111n)await rpc('wallet_switchEthereumChain',[{chainId:chain}]);
+ await prepare();send.disabled=false;msg('Ready. Review the account and fee before deploying.');
+ }catch(e){fail(e)}finally{check.disabled=false}
+};
+function showTx(hash){links.replaceChildren();link('tx/'+hash,'Transaction: '+hash)}
+send.onclick=async()=>{
+ check.disabled=send.disabled=true;let hash;
+ try{
+ const tx=await prepare();msg('Check the network, amount and fee in MetaMask. Confirm only on Ethereum Sepolia.');
+ hash=await rpc('eth_sendTransaction',[tx]);showTx(hash);msg('Submitted. Waiting for confirmation. Do not send again.');
+ localStorage.setItem(key,hash);
+ for(let i=0;i<90;i++){
+ await network();const r=await rpc('eth_getTransactionReceipt',[hash]);
+ if(r){
+ if(BigInt(r.status)!==1n||!r.contractAddress)throw Error('Transaction failed. Inspect the receipt on Etherscan.');
+ await network();
+ if(await rpc('eth_getCode',[r.contractAddress,'latest'])!=='0x'){
+ link('address/'+r.contractAddress,'Contract address: '+r.contractAddress);
+ msg('Deployment confirmed. Save the contract address and transaction hash.');return;
+ }
+ }
+ await new Promise(resolve=>setTimeout(resolve,4000));
+ }
+ msg('Check the transaction on Etherscan before taking any further action.');
+ }catch(e){fail(e);if(hash)statusBox.textContent+=' Check the submitted transaction on Etherscan. Do not redeploy.';else check.disabled=false}
+};
+const old=localStorage.getItem(key);
+if(/^0x[0-9a-f]{64}$/i.test(old||'')){showTx(old);check.disabled=true;msg('A previous submission was saved. Open the transaction below and check its status and contract address before deploying again.')}
+</script></body></html>

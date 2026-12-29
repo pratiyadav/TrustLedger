@@ -23,7 +23,7 @@ contract TrustLedger {
     event Withdrawn(address indexed payee, uint256 amount);
 
     constructor() {
-        require(block.chainid == 31337, "Local demo only");
+        require(block.chainid == 31337 || block.chainid == 11155111, "Unsupported network");
     }
 
     function get(uint256 id) external view returns (Milestone memory) {

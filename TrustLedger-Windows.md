@@ -1,4 +1,4 @@
-# TrustLedger | Windows 11 and VS Code
+# TrustLedger | Local Hardhat demo on Windows 11 and VS Code
 ## 1 • Prepare your workspace
 Use this guide one step at a time. The example uses Node 24, VS Code and two PowerShell terminals. Your previously reported Node 24.21.0 is suitable. No Docker, Python, cloud subscription, payment method, real cryptocurrency, wallet or public faucet is needed. Internet access is required for the initial npm downloads.
 
@@ -92,7 +92,7 @@ npm.cmd run faucet -- YOUR_PUBLIC_ADDRESS
 ```
 
 3. The script sends 2 simulated ETH from the first unlocked local account. Use the MetaMask button on the dashboard to connect. Use the wallet as client, leave the other two roles at their defaults and fund a milestone. Confirm only if the wallet is on the local network. Use the account menu for the freelancer, then reconnect MetaMask to approve.
-4. If your extension blocks localhost or network switching, return to the built-in accounts. The extension is optional. No public testnet or mainnet deployment is included.
+4. If your extension blocks localhost or network switching, return to the built-in accounts. The extension is optional. This walkthrough uses only the local chain. For the existing Sepolia deployment, see [Run the Sepolia dashboard](README.md#run-the-sepolia-dashboard).
 
 ## 10 • Finish and restart
 Use Ctrl+C in terminal 2 to stop Vite. Stopping terminal 1 also erases the in-memory blockchain, including all previous transactions. Save any dashboard screenshots you want before stopping. To resume later repeat steps 3–5. You do not need to reinstall packages.

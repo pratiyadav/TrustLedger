@@ -1,12 +1,54 @@
-# TrustLedger | Freelance escrow DApp
+# TrustLedger | Freelance milestone escrow
 
-TrustLedger lets a client fund a milestone before work begins. A freelancer can submit a delivery note or refund the client. If either party disputes the terms, a third account decides who receives the deposit. The recipient withdraws the funds in a separate transaction.
+A client deposits test ETH before a freelancer begins work. The freelancer submits a delivery note, and the client can release payment. If they disagree, either party can open a dispute and an independent arbiter chooses the recipient. The recipient withdraws the credit in a separate transaction.
 
-**Solidity 0.8.30 · Hardhat · Ethers.js · React · JavaScript · Node.js · Vite**
+**Solidity 0.8.30 · React · Ethers.js · Hardhat · MetaMask · Vite**
 
-[Windows walkthrough](TrustLedger-Windows.md) · [Smart contract](contracts/TrustLedger.sol) · [Automated tests](test/escrow.js)
+[Sepolia contract](https://sepolia.etherscan.io/address/0x534e4b8921664260c02dfd5fbc69d9b63561158a) · [Deployment transaction](https://sepolia.etherscan.io/tx/0xe92fdd04836d360b01aeb3c46147bfbf39e867a849d1335818b884b8207a9b5d) · [Solidity source](contracts/TrustLedger.sol) · [Tests](test/escrow.js)
 
-![Arbiter reviewing a disputed milestone on the local Hardhat network](docs/arbiter.png)
+![TrustLedger connected to Ethereum Sepolia with a MetaMask account and a new milestone form](docs/sepolia-dashboard.webp)
+
+## Ethereum Sepolia deployment
+
+| Detail | Value |
+|---|---|
+| Network | Ethereum Sepolia, chain ID 11155111 |
+| Contract | `0x534e4b8921664260c02dfd5fbc69d9b63561158a` |
+| Creation block | [12,383,983](https://sepolia.etherscan.io/block/12383983) |
+| Deployment receipt | Successful, 487,280 gas used |
+| Solidity build | 0.8.30+commit.73712a01, Paris EVM, optimizer enabled with 200 runs |
+| Runtime comparison | All 4,907 bytes of compiled runtime code matched the result of `eth_getCode` at deployment review. |
+
+The runtime comparison was performed locally. It does not establish an Etherscan source verification badge or a security audit.
+
+### Workflows tested on Sepolia
+
+Three MetaMask accounts acted as client, freelancer and arbiter. Each milestone used 0.0001 Sepolia ETH.
+
+| Scenario | Actions | Outcome |
+|---|---|---|
+| Accepted work | Fund → Submit → Approve → Withdraw | Freelancer collected the payment |
+| Disputed work | Fund → Submit → Dispute → Return to client → Withdraw | Client collected the refund |
+
+## Run the Sepolia dashboard
+
+The contract is deployed on Sepolia. The React interface runs locally. Use Node.js 24, npm and a browser with MetaMask. From the repository root, run these commands in PowerShell.
+
+```powershell
+npm.cmd ci
+npm.cmd run compile
+npm.cmd run dev
+```
+
+Open [the Sepolia dashboard](http://127.0.0.1:5173/sepolia.html) and click **Connect MetaMask**. Check the network and active address. The dashboard shows records involving that address among the latest 12 milestones. The locked amount and dispute count cover this window. Withdrawal credit is read directly from the contract.
+
+Reading the dashboard requires no test ETH. To try a full workflow, use three distinct test accounts and give each signing account enough test ETH for network fees. Enter fictional details only. All notes and addresses are public. Switch accounts in MetaMask and reconnect to change roles. The Sepolia page uses the existing contract and requires no new deployment.
+
+## Local Hardhat demo
+
+For a wallet-free demo, follow the [Windows walkthrough](TrustLedger-Windows.md). The local dashboard uses three test signers and a separate contract on chain 31337.
+
+![Arbiter reviewing a dispute in the local Hardhat demo](docs/arbiter.png)
 
 ## Local verification
 
@@ -22,11 +64,11 @@ Six automated contract tests passed, and the Vite build succeeded. A separate br
 
 To reproduce the last row, fund a fourth milestone, open a dispute as the client, choose **Pay freelancer** as the arbiter and withdraw as the freelancer. Open **History** to inspect transaction hashes and block numbers.
 
-## How it works
+## How local history works
 
 React reads milestone data from the contract through Ethers.js. The selected local account signs each write. Solidity checks the caller and milestone state before updating the record. The dashboard reads the contract's Updated and Withdrawn events to build the history.
 
-## Quick start
+## Run the local demo
 Use Node.js 24 and npm. In terminal 1, from the folder containing package.json, run each command separately.
 
 ```powershell
@@ -54,6 +96,8 @@ Open http://127.0.0.1:5173 and use the account menu. No wallet extension is requ
 | scripts/deploy.js | Deploys the compiled bytecode and writes public/local.json |
 | scripts/faucet.js | Optional transfer of local test ETH to a demo address |
 | src/main.jsx | React UI, ethers signers, form validation and event history |
+| sepolia.html and src/sepolia.jsx | Sepolia dashboard, role checks and MetaMask requests |
+| vite.config.js | Builds the local and Sepolia pages together |
 | src/style.css | Responsive dashboard styling |
 | test/escrow.js | Six tests on a separate in-memory Hardhat network |
 | .github/workflows/ci.yml | Optional manually triggered test and build workflow |
@@ -72,8 +116,9 @@ Each milestone has its own numeric ID. Use a shared project prefix in the titles
 
 Released and refunded are final. The recipient receives a credit. Withdraw collects all available credits for the calling account. The contract clears the credit before sending test ETH. A failed transfer reverts the transaction. The history shows the amount associated with each event, so adding every row would double-count funds.
 
-## Scope
-Educational prototype, unaudited. Deployment requires chain ID 31337. The demo account switcher uses unlocked local signers. Anyone with RPC access can control those accounts. Keep both servers bound to loopback. Never fund demo accounts with real assets. No database, hosted backend, paid API, public deployment, identity verification, encrypted storage, automatic timeouts or appeal process. An unavailable arbiter can leave a dispute unresolved. The app reads the entire local event history and is intended for small demos.
+## Limits and safeguards
+
+This unaudited prototype is for test ETH only. The constructor permits local Hardhat and Ethereum Sepolia. Keep the local RPC server on loopback because its demo accounts are unlocked. Never send real assets to demo accounts. There are no automatic timeouts or appeals. A dispute can remain unresolved if the arbiter becomes unavailable.
 
 ## Developer checks
 
