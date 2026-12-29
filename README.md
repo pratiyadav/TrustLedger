@@ -15,6 +15,17 @@ The creation input matched the V2 build. This is an unaudited testnet prototype.
 
 ---
 
+## Ethereum Sepolia workflow
+
+- [Sepolia dashboard](v2/docs/screenshots/01.png)
+- [Agreement creation](v2/docs/screenshots/02.png)
+- [Funded milestones](v2/docs/screenshots/03.png)
+- [Evidence submission](v2/docs/screenshots/04.png)
+- [MiniLM evidence review](v2/docs/screenshots/05.png)
+- [Mismatched evidence](v2/docs/screenshots/06.png)
+- [Dispute](v2/docs/screenshots/07.png)
+- [Payment settlement](v2/docs/screenshots/09.png)
+
 ## Version 1 documentation
 
 # TrustLedger | Freelance milestone escrow

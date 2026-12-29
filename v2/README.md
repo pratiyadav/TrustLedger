@@ -7,14 +7,10 @@ A role-based milestone escrow demo with a React dashboard, Solidity settlement a
 
 Start Docker Desktop with Linux containers. Docker Compose v2 with support for --wait is required. Have internet access for the first build and several GB of free disk space. No local Python, Rust, PostgreSQL, MetaMask or Node installation is required for demo mode.
 
-Save the archive in Downloads. Run once in PowerShell. A separate project folder protects the original V1 release and previous V2 files.
+From the repository root, run the following in PowerShell.
 
 ```powershell
-$zip = "$HOME\Downloads\TrustLedger-V2-Full.zip"
-$dest = "C:\Projects\TrustLedger-V2-Full"
-if (Test-Path $dest) { throw "Folder already exists. Use the restart instructions instead." }
-Expand-Archive -LiteralPath $zip -DestinationPath $dest
-Set-Location "$dest\v2"
+Set-Location .\v2
 .\RUN-V2.cmd
 ```
 
