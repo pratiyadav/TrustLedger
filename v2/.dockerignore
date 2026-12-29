@@ -1,0 +1,10 @@
+**/node_modules
+**/target
+**/.env*
+**/__pycache__
+dist
+generated
+docs
+ai
+.git
+*.log
