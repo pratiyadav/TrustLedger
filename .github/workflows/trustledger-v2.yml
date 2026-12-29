@@ -1,0 +1,50 @@
+name: TrustLedger V2
+on:
+  push:
+    paths: ['v2/**', '.github/workflows/trustledger-v2.yml']
+  pull_request:
+    paths: ['v2/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "DB_PASS=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "FILE_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: docker compose up -d --build --wait --wait-timeout 240
+      - run: |
+          docker compose exec -T web npm test
+          docker compose exec -T ai python evaluate.py
+          docker compose exec -T web node tests/integration.js
+      - if: failure()
+        run: docker compose logs --tail 60
+      - if: always()
+        run: docker compose down
+  deliver:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.PUBLISH_V2 == 'true'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish verified containers to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          base=ghcr.io/${GITHUB_REPOSITORY,,}
+          for service in web ai; do
+            context=v2
+            if [ "$service" = "ai" ]; then context=v2/ai; fi
+            docker build -t "$base-$service:$GITHUB_SHA" "$context"
+            docker push "$base-$service:$GITHUB_SHA"
+          done

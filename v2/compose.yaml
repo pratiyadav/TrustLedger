@@ -1,0 +1,65 @@
+name: trustledger-v2
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ledger
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ${DB_PASS:?Use the launcher}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger"]
+      interval: 4s
+      timeout: 3s
+      retries: 25
+  ipfs:
+    image: ipfs/kubo:v0.36.0
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -f /data/ipfs/config ]; then ipfs init; fi
+        ipfs config Addresses.API /ip4/0.0.0.0/tcp/5001
+        exec ipfs daemon --offline
+    environment:
+      IPFS_PATH: /data/ipfs
+    volumes:
+      - files:/data/ipfs
+    healthcheck:
+      test: ["CMD", "ipfs", "version", "--number"]
+      interval: 6s
+      timeout: 5s
+      retries: 20
+  ai:
+    build: ./ai
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8027/health')"]
+      interval: 6s
+      timeout: 4s
+      retries: 30
+  web:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8042}:8042"
+    environment:
+      DATABASE_URL: postgres://ledger:${DB_PASS}@db:5432/ledger
+      FILE_KEY: ${FILE_KEY:?Use the launcher}
+      IPFS_URL: http://ipfs:5001
+      AI_URL: http://ai:8027
+      SEPOLIA_ADDRESS: ${SEPOLIA_ADDRESS:-}
+      FROM_BLOCK: ${FROM_BLOCK:-}
+      RPC_URL: ${RPC_URL:-}
+      HARDHAT_DISABLE_TELEMETRY_PROMPT: "true"
+    depends_on:
+      db: {condition: service_healthy}
+      ai: {condition: service_healthy}
+      ipfs: {condition: service_started}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8042/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 6s
+      timeout: 5s
+      retries: 30
+volumes:
+  data:
+  files:

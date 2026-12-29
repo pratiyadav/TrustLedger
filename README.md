@@ -1,3 +1,33 @@
+# TrustLedger V2 | Ethereum Sepolia
+
+[Open the V2 project](v2/README.md) | [Technical report](v2/docs/TECHNICAL-REPORT.md) | [V1 release](https://github.com/pratiyadav/TrustLedger/releases/tag/v1.0.0)
+
+Multi-milestone ETH and demo token escrow with independent arbitration, encrypted IPFS evidence, a Rust event decoder and MiniLM text review. The arbiter decides the payout. The frontend and backend run locally.
+
+- [V2 escrow on Sepolia](https://sepolia.etherscan.io/address/0xba1767010bf2935ef36bdfec026bfc826fec2927)
+- [Deployment transaction](https://sepolia.etherscan.io/tx/0x274ebbb0294ddc399ee0200b3d8db303962deb2d57a80ee761541b98f780a080)
+- Deployment block 12436324 on chain 11155111
+- [Demo token](https://sepolia.etherscan.io/address/0xB2C63f2E96e01Ac3d89535c1a01AC3d55788f41c)
+
+The creation input matched the V2 build. This is an unaudited testnet prototype. The screenshot below shows the seeded local demo.
+
+![TrustLedger V2 demo](v2/docs/dashboard.png)
+
+---
+
+## Ethereum Sepolia workflow
+
+- [Sepolia dashboard](v2/docs/screenshots/01.png)
+- [Agreement creation](v2/docs/screenshots/02.png)
+- [Funded milestones](v2/docs/screenshots/03.png)
+- [Evidence submission](v2/docs/screenshots/04.png)
+- [MiniLM evidence review](v2/docs/screenshots/05.png)
+- [Mismatched evidence](v2/docs/screenshots/06.png)
+- [Dispute](v2/docs/screenshots/07.png)
+- [Payment settlement](v2/docs/screenshots/09.png)
+
+## Version 1 documentation
+
 # TrustLedger | Freelance milestone escrow
 
 A client deposits test ETH before a freelancer begins work. The freelancer submits a delivery note, and the client can release payment. If they disagree, either party can open a dispute and an independent arbiter chooses the recipient. The recipient withdraws the credit in a separate transaction.

@@ -1,0 +1,29 @@
+PASS Local chain
+PASS Three roles
+PASS Model loaded
+PASS Demo seed
+PASS Indexed creation
+PASS Indexed dispute
+PASS Indexed settlement
+PASS Criteria count
+PASS Negation warning
+PASS IPFS evidence
+PASS Dispute retrieval
+PASS Deployment artifact
+PASS Signed wallet challenge
+PASS Reject nonce reuse
+PASS Invalid demo role
+PASS Invalid action
+PASS Only judge resolves
+PASS Split ruling
+PASS Freelancer credit
+PASS Buyer credit
+PASS Withdraw tokens
+PASS Clear credit
+PASS Upload evidence
+PASS Encrypted attachment round trip
+PASS Pay ETH
+PASS Native balance
+PASS New contract agreement
+PASS Postgres metadata
+28 integration checks passed
